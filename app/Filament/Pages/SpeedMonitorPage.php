@@ -10,6 +10,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Live wireless link rate per location, from the controller's current client list.
@@ -138,6 +139,40 @@ class SpeedMonitorPage extends Page
             'sampledSites' => $sampledSites,
             'matchedClients' => $matchedClients,
             'lastSampleAt' => $lastSample?->captured_at?->toDateTimeString() ?? 'No samples yet',
+            'trend' => $this->trend(),
         ];
+    }
+
+    /**
+     * Daily totals from the stored counter samples. Cached for five minutes
+     * because the grouping scans a lot of rows and the scheduler only adds one
+     * batch every five minutes.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function trend(): array
+    {
+        return Cache::remember('speed.trend.14d', 300, function (): array {
+            $rows = SpeedSiteSample::query()
+                ->join('sites', 'sites.id', '=', 'speed_site_samples.site_id')
+                ->where('speed_site_samples.captured_at', '>=', now()->subDays(14)->startOfDay())
+                ->whereNotNull('speed_site_samples.down_mbps')
+                ->selectRaw('DATE(speed_site_samples.captured_at) as day,
+                    SUM(speed_site_samples.delta_down_bytes) as down_bytes,
+                    SUM(speed_site_samples.delta_up_bytes) as up_bytes,
+                    AVG(speed_site_samples.down_mbps) as avg_down,
+                    AVG(speed_site_samples.up_mbps) as avg_up')
+                ->groupByRaw('DATE(speed_site_samples.captured_at)')
+                ->orderByRaw('DATE(speed_site_samples.captured_at)')
+                ->get();
+
+            return $rows->map(fn ($row): array => [
+                'day' => (string) $row->day,
+                'down_mb' => (int) ($row->down_bytes ?? 0) / 1048576,
+                'up_mb' => (int) ($row->up_bytes ?? 0) / 1048576,
+                'avg_down' => (float) ($row->avg_down ?? 0),
+                'avg_up' => (float) ($row->avg_up ?? 0),
+            ])->all();
+        });
     }
 }

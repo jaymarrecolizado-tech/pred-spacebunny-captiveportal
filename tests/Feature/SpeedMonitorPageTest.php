@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Enums\ScopeType;
 use App\Enums\UserRole;
 use App\Filament\Pages\SpeedMonitorPage;
+use App\Models\Site;
+use App\Models\SpeedSiteSample;
 use App\Models\User;
 use App\Services\Omada\OmadaSpeedMonitor;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -52,6 +55,29 @@ class SpeedMonitorPageTest extends TestCase
         Livewire::test(SpeedMonitorPage::class)
             ->assertOk()
             ->assertSee('No locations to show');
+    }
+
+    public function test_it_shows_the_measured_traffic_trend(): void
+    {
+        $this->fakeSnapshot([]);
+        Cache::forget('speed.trend.14d');
+
+        $site = Site::factory()->create(['site_code' => 'TREND-SITE']);
+
+        SpeedSiteSample::create([
+            'site_id' => $site->id,
+            'captured_at' => now(),
+            'down_mbps' => 12.5,
+            'up_mbps' => 1.5,
+            'delta_down_bytes' => 5_242_880,
+            'delta_up_bytes' => 1_048_576,
+            'sample_interval_seconds' => 300,
+        ]);
+
+        Livewire::test(SpeedMonitorPage::class)
+            ->assertOk()
+            ->assertSee('Measured traffic — last 14 days')
+            ->assertSee('12.5');
     }
 
     /**

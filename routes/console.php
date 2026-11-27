@@ -21,3 +21,10 @@ Schedule::command('db:backup')
     ->dailyAt('02:30')
     ->withoutOverlapping()
     ->onOneServer();
+
+// The sample tables grow by roughly 55k rows a day. Keep 30 days of site
+// history for the trend chart and two days of client counters for deltas.
+Schedule::command('omada:prune-samples')
+    ->dailyAt('03:00')
+    ->withoutOverlapping()
+    ->onOneServer();

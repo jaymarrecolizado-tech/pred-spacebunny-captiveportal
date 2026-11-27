@@ -66,6 +66,35 @@
     </x-filament::section>
 
     <x-filament::section
+        icon="heroicon-o-chart-bar"
+        heading="Measured traffic — last 14 days"
+        description="Actual bytes transferred, from the hourly/daily counter samples. Not radio link rates."
+        style="margin-top:1.25rem;"
+    >
+        @php
+            $trendMax = max(1, ...(array_column($trend, 'down_mb') ?: [0]));
+        @endphp
+
+        @forelse ($trend as $day)
+            <div style="display:grid;grid-template-columns:minmax(6rem,7rem) 1fr auto auto;align-items:center;gap:.5rem;margin-bottom:.35rem;">
+                <span style="font-size:.72rem;font-variant-numeric:tabular-nums;">{{ \Illuminate\Support\Carbon::parse($day['day'])->format('D j M') }}</span>
+                <span style="display:block;height:.6rem;border-radius:999px;background:rgba(128,128,128,.16);overflow:hidden;">
+                    <span style="display:block;height:100%;border-radius:999px;background:#1f5f82;width:{{ round($day['down_mb'] / $trendMax * 100, 1) }}%;"></span>
+                </span>
+                <span style="font-size:.72rem;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;">{{ $day['down_mb'] >= 1024 ? number_format($day['down_mb'] / 1024, 2).' GB' : number_format($day['down_mb'], 1).' MB' }}</span>
+                <span style="font-size:.7rem;opacity:.7;white-space:nowrap;font-variant-numeric:tabular-nums;">avg {{ number_format($day['avg_down'], 1) }} Mbps</span>
+            </div>
+        @empty
+            <p class="fi-section-header-description">No measured samples yet. The first day appears once samples have been collected.</p>
+        @endforelse
+
+        <p class="fi-section-header-description" style="margin-top:.5rem;">
+            The oldest samples are pruned after 30 days to keep the database manageable. Daily totals are
+            the bytes transferred across all sites; the average is per sampled site at that moment.
+        </p>
+    </x-filament::section>
+
+    <x-filament::section
         icon="heroicon-o-information-circle"
         heading="How to read this page"
         description="Taken at {{ $refreshedAt }}, from the Wi-Fi controller. Refresh for a new snapshot."
