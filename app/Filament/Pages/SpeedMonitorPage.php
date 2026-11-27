@@ -155,7 +155,7 @@ class SpeedMonitorPage extends Page
         return Cache::remember('speed.trend.14d', 300, function (): array {
             $rows = SpeedSiteSample::query()
                 ->join('sites', 'sites.id', '=', 'speed_site_samples.site_id')
-                ->where('speed_site_samples.captured_at', '>=', now()->subDays(14)->startOfDay())
+                ->where('speed_site_samples.captured_at', '>=', now()->subDays(13)->startOfDay())
                 ->whereNotNull('speed_site_samples.down_mbps')
                 ->selectRaw('DATE(speed_site_samples.captured_at) as day,
                     SUM(speed_site_samples.delta_down_bytes) as down_bytes,
