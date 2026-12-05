@@ -145,6 +145,8 @@ class OmadaSpeedMonitor
                     'ap_to_client_max_kbps' => 0,
                     'client_to_ap_max_kbps' => 0,
                     'low_rate_wireless_count' => 0,
+                    'ap_low_wireless_count' => null,
+                    'client_low_wireless_count' => null,
                     'error' => 'Could not read this location.',
                 ];
 
@@ -170,6 +172,8 @@ class OmadaSpeedMonitor
                         'ap_to_client_max_kbps' => 0,
                         'client_to_ap_max_kbps' => 0,
                         'low_rate_wireless_count' => 0,
+                        'ap_low_wireless_count' => null,
+                        'client_low_wireless_count' => null,
                         'error' => 'Could not read all clients on this location.',
                     ];
 
@@ -182,6 +186,8 @@ class OmadaSpeedMonitor
             $clientToApMax = 0;
             $apToClientMax = 0;
             $lowRate = 0;
+            $apLowRate = 0;
+            $clientLowRate = 0;
             $wireless = 0;
             $wired = 0;
             $clients = [];
@@ -197,7 +203,18 @@ class OmadaSpeedMonitor
                     $apToClientMax = max($apToClientMax, $apToClientRate);
 
                     // Wi-Fi basic rates top out around 12 Mbps. Anything at or below that
-                    // is a client that is probably too far away or too old.
+                    // is a client that is probably too far away or too old. The two
+                    // directions are counted separately as well as combined, because
+                    // a slow client uplink is common and says much less about the
+                    // download experience than a slow AP -> client rate.
+                    if ($apToClientRate <= 12000) {
+                        $apLowRate++;
+                    }
+
+                    if ($clientToApRate <= 12000) {
+                        $clientLowRate++;
+                    }
+
                     if ($clientToApRate <= 12000 || $apToClientRate <= 12000) {
                         $lowRate++;
                     }
@@ -233,6 +250,8 @@ class OmadaSpeedMonitor
                 'ap_to_client_max_kbps' => $apToClientMax,
                 'client_to_ap_max_kbps' => $clientToApMax,
                 'low_rate_wireless_count' => $lowRate,
+                'ap_low_wireless_count' => $apLowRate,
+                'client_low_wireless_count' => $clientLowRate,
                 'error' => null,
             ];
         }

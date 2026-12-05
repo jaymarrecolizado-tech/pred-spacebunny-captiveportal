@@ -85,6 +85,8 @@ class SampleSpeedRates extends Command
                     'ap_to_client_max_kbps' => (int) ($row['ap_to_client_max_kbps'] ?? 0),
                     'client_to_ap_max_kbps' => (int) ($row['client_to_ap_max_kbps'] ?? 0),
                     'low_rate_wireless_count' => (int) ($row['low_rate_wireless_count'] ?? 0),
+                    'ap_low_wireless_count' => isset($row['ap_low_wireless_count']) ? (int) $row['ap_low_wireless_count'] : null,
+                    'client_low_wireless_count' => isset($row['client_low_wireless_count']) ? (int) $row['client_low_wireless_count'] : null,
                     'delta_down_bytes' => $counter['delta_down'],
                     'delta_up_bytes' => $counter['delta_up'],
                     'sample_interval_seconds' => $intervalSeconds,

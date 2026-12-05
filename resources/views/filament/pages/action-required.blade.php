@@ -12,7 +12,7 @@
         description="Evidence first. Measurement gaps are configuration work, not proof of poor Wi-Fi."
     >
         <ul style="margin:0;padding-inline-start:1.25rem;display:grid;gap:.35rem;font-size:.85rem;line-height:1.5;">
-            <li><strong>Network-evidence problems</strong> use survey rating, reported issues, low-rate wireless clients or a failed radio sample.</li>
+            <li><strong>Network-evidence problems</strong> use survey rating and reported issues (with enough answers to mean something), the 7-day share of basic-rate clients, or a controller that has been unreachable most of the week. Each card lists its reasons.</li>
             <li><strong>No measurement yet</strong> means this platform has no usable feedback/radio evidence for that location. Check portal and AP configuration before dispatching a technician.</li>
             <li><strong>Never seen</strong> means the controller has not presented this site to the feedback/telemetry service yet.</li>
             <li>Average ratings are always shown with the number of responses behind them.</li>

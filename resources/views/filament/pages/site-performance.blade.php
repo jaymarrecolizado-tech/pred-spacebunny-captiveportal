@@ -58,7 +58,10 @@
     </div>
 
     <p class="fi-section-header-description" style="margin-top:.75rem;">
-        Score is a triage aid: 50 points from average rating, 30 from reported issues, 20 from the latest radio sample.
-        “Never seen” means the controller has not presented that site to this platform yet; it does not prove the Wi-Fi is down.
+        Score is a triage aid over the evidence that exists: survey rating (shrunk toward the network
+        average when few people answered), reported issues, and the share of wireless samples at basic
+        AP → client rates over the last 7 days. “No data” means no survey answers and no usable radio
+        samples yet. “Never seen” means the controller has not presented that site to this platform yet;
+        it does not prove the Wi-Fi is down.
     </p>
 </x-filament-panels::page>

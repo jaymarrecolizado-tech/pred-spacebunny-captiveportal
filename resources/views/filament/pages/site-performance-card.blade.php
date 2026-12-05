@@ -26,9 +26,17 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:.35rem;font-size:.8rem;">
         <div><span style="display:block;opacity:.65;font-size:.68rem;">Rating</span><strong>{{ $card['average_rating'] === null ? '—' : $card['average_rating'].' / 5' }} <span style="font-weight:400;opacity:.7;">(n={{ $card['rated'] }})</span></strong></div>
         <div><span style="display:block;opacity:.65;font-size:.68rem;">Issue rate</span><strong>{{ $card['issue_rate'] === null ? '—' : $card['issue_rate'].'%' }}</strong></div>
-        <div><span style="display:block;opacity:.65;font-size:.68rem;">Low-rate clients</span><strong>{{ $card['low_rate'] }}</strong></div>
+        <div><span style="display:block;opacity:.65;font-size:.68rem;">Basic-rate clients (7d)</span><strong>{{ ($card['low_rate_pct'] ?? null) === null ? '—' : $card['low_rate_pct'].'%' }}</strong></div>
         <div><span style="display:block;opacity:.65;font-size:.68rem;">Portal</span><strong>{{ $card['portal_seen'] ? 'Seen' : 'Never seen' }}</strong></div>
     </div>
+
+    @if (! empty($card['reasons']))
+        <ul style="margin:0;padding-inline-start:1.1rem;display:grid;gap:.15rem;font-size:.72rem;color:#b91c1c;">
+            @foreach ($card['reasons'] as $reason)
+                <li>{{ $reason }}</li>
+            @endforeach
+        </ul>
+    @endif
 
     @if ($card['sample_error'])
         <p style="margin:0;color:#b91c1c;font-size:.76rem;">Latest radio sample: {{ $card['sample_error'] }}</p>

@@ -24,6 +24,8 @@ class SpeedSiteSample extends Model
             'ap_to_client_max_kbps' => 'integer',
             'client_to_ap_max_kbps' => 'integer',
             'low_rate_wireless_count' => 'integer',
+            'ap_low_wireless_count' => 'integer',
+            'client_low_wireless_count' => 'integer',
             'delta_down_bytes' => 'integer',
             'delta_up_bytes' => 'integer',
             'sample_interval_seconds' => 'integer',
