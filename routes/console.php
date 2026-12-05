@@ -36,3 +36,10 @@ Schedule::command('omada:speed-rollup')
     ->dailyAt('00:10')
     ->withoutOverlapping()
     ->onOneServer();
+
+// In-app operational alerts for admins: stale samples, stale backups, and
+// critical sites. Deduplicated to at most one per alert per day.
+Schedule::command('omada:alert-check')
+    ->hourly()
+    ->withoutOverlapping()
+    ->onOneServer();
