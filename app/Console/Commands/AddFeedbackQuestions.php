@@ -37,47 +37,49 @@ class AddFeedbackQuestions extends Command
         }
 
         $live = $survey->publishedVersion;
-        $questions = $live->questions();
-        $existingKeys = array_column($questions, 'key');
+        $original = $live->questions();
 
-        $feedbackOther = collect($questions)->firstWhere('key', 'feedback_other');
+        // Normalise to the canonical questions: the old open text box goes
+        // away, an existing follow-up loses its "only when Something else"
+        // gate (and any stale wording), and anything missing is appended.
+        $canonical = collect(FeedbackQuestions::questions())->keyBy('key');
+        $found = [];
 
-        // Already live in the desired shape: nothing to change, and no new
-        // version to publish.
-        if (in_array('feedback', $existingKeys, true)
-            && ! in_array('comment', $existingKeys, true)
-            && $feedbackOther !== null
-            && ! isset($feedbackOther['show_when'])) {
+        $questions = [];
+
+        foreach ($original as $question) {
+            $key = $question['key'] ?? null;
+
+            if ($key === 'comment') {
+                continue;
+            }
+
+            if ($key !== null && $canonical->has($key)) {
+                $questions[] = $canonical->get($key);
+                $found[] = $key;
+
+                continue;
+            }
+
+            $questions[] = $question;
+        }
+
+        foreach ($canonical as $key => $definition) {
+            if (! in_array($key, $found, true)) {
+                $questions[] = $definition;
+            }
+        }
+
+        if ($questions == $original) {
             $this->info('The live version already has the experience dropdown and an always-available comment box. Nothing to do.');
 
             return self::SUCCESS;
         }
 
-        // The old open text box goes away; the dropdown and its short
-        // follow-up take its place. An existing follow-up loses its
-        // "only when Something else" gate so it is always available.
-        $questions = array_values(array_filter(
-            $questions,
-            fn (array $question): bool => ($question['key'] ?? null) !== 'comment',
-        ));
-
-        $questions = array_map(function (array $question): array {
-            if (($question['key'] ?? null) === 'feedback_other') {
-                unset($question['show_when']);
-                $question['max_length'] = FeedbackQuestions::MAX_COMMENT_LENGTH;
-            }
-
-            return $question;
-        }, $questions);
-
         $toAdd = array_values(array_filter(
             FeedbackQuestions::questions(),
-            fn (array $question): bool => ! in_array($question['key'], $existingKeys, true),
+            fn (array $question): bool => ! in_array($question['key'], $found, true),
         ));
-
-        foreach ($toAdd as $question) {
-            $questions[] = $question;
-        }
 
         $this->info(sprintf('Survey: %s (live version %d)', $survey->name, $live->version_number));
 

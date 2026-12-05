@@ -69,6 +69,10 @@ class SurveyFeedbackCommandTest extends TestCase
         $followUp = collect($survey->refresh()->publishedVersion->questions())->firstWhere('key', 'feedback_other');
 
         $this->assertArrayNotHasKey('show_when', $followUp);
+        $this->assertSame('Add a short comment (optional)', $followUp['label']);
+
+        $feedback = collect($survey->publishedVersion->questions())->firstWhere('key', 'feedback');
+        $this->assertContains('Something else', array_column($feedback['options'], 'label'));
         $this->assertSame(2, $survey->versions()->count());
 
         // And it is idempotent from there on.
