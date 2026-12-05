@@ -13,11 +13,11 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * The experience dropdown and its short follow-up.
+ * The experience dropdown and its short comment box.
  *
  * Free text was the noisiest thing in the report, so the common answers are
- * countable now, and the only place someone types is when they pick
- * "Something else".
+ * countable now. The short comment box stays available to everyone, limited
+ * to 240 characters, so people can still say something personal.
  */
 class SurveyFeedbackTest extends TestCase
 {
@@ -30,7 +30,9 @@ class SurveyFeedbackTest extends TestCase
         $html = (string) $this->get(route('site.survey', ['siteCode' => $site->site_code]))->getContent();
 
         $this->assertStringContainsString('<select id="feedback"', $html);
-        $this->assertStringContainsString('Something else (I will describe it)', $html);
+        $this->assertStringContainsString('Something else', $html);
+        $this->assertStringContainsString('Add a short comment (optional)', $html);
+        $this->assertStringNotContainsString('data-follows="feedback"', $html);
 
         $this->post(route('site.survey.store', ['siteCode' => $site->site_code]), [
             'answers' => [
@@ -48,7 +50,7 @@ class SurveyFeedbackTest extends TestCase
         $this->assertArrayNotHasKey('feedback_other', $stored->answers_json);
     }
 
-    public function test_the_follow_up_box_is_only_stored_when_something_else_was_chosen(): void
+    public function test_a_comment_is_stored_whatever_dropdown_answer_was_chosen(): void
     {
         [$site] = $this->siteWithFeedback();
 
@@ -64,7 +66,7 @@ class SurveyFeedbackTest extends TestCase
 
         $stored = SurveyResponse::sole();
 
-        $this->assertArrayNotHasKey('feedback_other', $stored->answers_json);
+        $this->assertSame('The portal keeps dropping.', $stored->answers_json['feedback_other']);
     }
 
     public function test_a_personal_comment_is_stored_when_something_else_was_chosen(): void

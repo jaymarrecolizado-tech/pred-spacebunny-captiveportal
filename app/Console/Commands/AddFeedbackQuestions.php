@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 /**
  * Replaces the open "anything else" text box with a dropdown of generic
- * answers plus a short free-text box for people who choose "Something else".
+ * answers plus a short free-text box that is always available.
  *
  * A published version cannot be edited, so this copies the live version into
  * the next version, swaps the question, publishes it and points the survey at
@@ -40,21 +40,40 @@ class AddFeedbackQuestions extends Command
         $questions = $live->questions();
         $existingKeys = array_column($questions, 'key');
 
-        // Already live: nothing to change, and no new version to publish.
-        if (in_array('feedback', $existingKeys, true) && ! in_array('comment', $existingKeys, true)) {
-            $this->info('The live version already has the experience dropdown. Nothing to do.');
+        $feedbackOther = collect($questions)->firstWhere('key', 'feedback_other');
+
+        // Already live in the desired shape: nothing to change, and no new
+        // version to publish.
+        if (in_array('feedback', $existingKeys, true)
+            && ! in_array('comment', $existingKeys, true)
+            && $feedbackOther !== null
+            && ! isset($feedbackOther['show_when'])) {
+            $this->info('The live version already has the experience dropdown and an always-available comment box. Nothing to do.');
 
             return self::SUCCESS;
         }
 
         // The old open text box goes away; the dropdown and its short
-        // follow-up take its place.
+        // follow-up take its place. An existing follow-up loses its
+        // "only when Something else" gate so it is always available.
         $questions = array_values(array_filter(
             $questions,
             fn (array $question): bool => ($question['key'] ?? null) !== 'comment',
         ));
 
-        $toAdd = FeedbackQuestions::questions();
+        $questions = array_map(function (array $question): array {
+            if (($question['key'] ?? null) === 'feedback_other') {
+                unset($question['show_when']);
+                $question['max_length'] = FeedbackQuestions::MAX_COMMENT_LENGTH;
+            }
+
+            return $question;
+        }, $questions);
+
+        $toAdd = array_values(array_filter(
+            FeedbackQuestions::questions(),
+            fn (array $question): bool => ! in_array($question['key'], $existingKeys, true),
+        ));
 
         foreach ($toAdd as $question) {
             $questions[] = $question;
@@ -85,7 +104,7 @@ class AddFeedbackQuestions extends Command
 
         $survey->update(['published_version_id' => $version->id]);
 
-        $this->info(sprintf('Version %d published and is now live. People answering the survey now pick from a list, and can add up to %d characters if they choose "Something else".',
+        $this->info(sprintf('Version %d published and is now live. People answering the survey now pick from a list, and can always add a comment of up to %d characters.',
             $version->version_number,
             FeedbackQuestions::MAX_COMMENT_LENGTH,
         ));

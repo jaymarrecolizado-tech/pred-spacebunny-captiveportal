@@ -7,11 +7,10 @@ namespace App\Services\Surveys;
  *
  * Free-text answers were the noisiest thing in the report: most were "ok",
  * "none" or a wall of random characters, and a single long answer could break
- * the printed page. A dropdown makes the common answers countable, and only
- * people who really want to say something else type anything, so the written
- * comments that remain are worth reading.
+ * the printed page. A dropdown makes the common answers countable; the
+ * short optional comment box stays available to everyone, whatever they pick.
  *
- * The follow-up box is deliberately short. Long free text from a captive
+ * The comment box is deliberately short. Long free text from a captive
  * portal phone is rarely useful, and the server refuses anything longer.
  */
 final class FeedbackQuestions
@@ -29,7 +28,7 @@ final class FeedbackQuestions
                 'key' => 'feedback',
                 'type' => 'dropdown',
                 'label' => 'Overall, how was your experience?',
-                'help' => 'One tap is enough. Choose “Something else” if you want to add your own words.',
+                'help' => 'One tap is enough. You can also add a short comment below.',
                 'required' => false,
                 // Copied into a column of its own, so the report can chart the
                 // answers without reading the answers blob.
@@ -39,18 +38,18 @@ final class FeedbackQuestions
                     ['value' => 'neutral', 'label' => 'It was okay'],
                     ['value' => 'dissatisfied', 'label' => 'Not satisfied'],
                     ['value' => 'all_good', 'label' => 'Everything worked well'],
-                    ['value' => 'other', 'label' => 'Something else (I will describe it)'],
+                    ['value' => 'other', 'label' => 'Something else'],
                 ],
             ],
             [
                 'key' => 'feedback_other',
                 'type' => 'short_text',
-                'label' => 'Tell us more (optional)',
+                'label' => 'Add a short comment (optional)',
                 'help' => 'A sentence is plenty. Please keep it under '.self::MAX_COMMENT_LENGTH.' characters.',
                 'max_length' => self::MAX_COMMENT_LENGTH,
                 'required' => false,
-                // Shown, and stored, only when "Something else" is chosen.
-                'show_when' => ['question' => 'feedback', 'value' => 'other'],
+                // Always shown: anyone may add a short comment, whatever they
+                // picked above. It is stored whenever it is not empty.
             ],
         ];
     }

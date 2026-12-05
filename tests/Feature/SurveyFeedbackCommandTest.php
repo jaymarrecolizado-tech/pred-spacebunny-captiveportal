@@ -28,10 +28,50 @@ class SurveyFeedbackCommandTest extends TestCase
         // The open text box is gone, replaced by the dropdown.
         $this->assertNotContains('comment', $keys);
 
+        // The comment box is always available, not gated on "Something else".
+        $followUp = collect($questions)->firstWhere('key', 'feedback_other');
+        $this->assertArrayNotHasKey('show_when', $followUp);
+
         // The version people already answered against is untouched.
         $this->assertSame(SurveyVersionStatus::Published, $live->refresh()->status);
 
         // Running it twice must not pile up versions.
+        $this->artisan('survey:add-feedback')->assertSuccessful();
+        $this->assertSame(2, $survey->versions()->count());
+    }
+
+    public function test_the_command_ungates_an_existing_follow_up_box(): void
+    {
+        $questions = array_merge($this->defaultQuestions(), [
+            [
+                'key' => 'feedback',
+                'type' => 'dropdown',
+                'label' => 'Overall, how was your experience?',
+                'reports_as' => 'feedback',
+                'options' => [
+                    ['value' => 'satisfied', 'label' => 'Satisfied, thank you'],
+                    ['value' => 'other', 'label' => 'Something else'],
+                ],
+            ],
+            [
+                'key' => 'feedback_other',
+                'type' => 'short_text',
+                'label' => 'Tell us more (optional)',
+                'max_length' => 240,
+                'show_when' => ['question' => 'feedback', 'value' => 'other'],
+            ],
+        ]);
+
+        [, $survey] = $this->activeSiteWithSurvey([], $questions);
+
+        $this->artisan('survey:add-feedback')->assertSuccessful();
+
+        $followUp = collect($survey->refresh()->publishedVersion->questions())->firstWhere('key', 'feedback_other');
+
+        $this->assertArrayNotHasKey('show_when', $followUp);
+        $this->assertSame(2, $survey->versions()->count());
+
+        // And it is idempotent from there on.
         $this->artisan('survey:add-feedback')->assertSuccessful();
         $this->assertSame(2, $survey->versions()->count());
     }
