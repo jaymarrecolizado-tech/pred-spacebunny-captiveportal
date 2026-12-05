@@ -10,7 +10,7 @@
     $hasCoordinates = is_numeric($site->latitude) && is_numeric($site->longitude);
 @endphp
 
-<article style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $palette['stripe'] }};border-radius:.6rem;padding:.85rem;background:{{ $palette['fill'] }};display:flex;flex-direction:column;gap:.55rem;">
+<article style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $palette['stripe'] }};border-radius:.6rem;padding:.85rem;color:#1e293b;background:{{ $palette['fill'] }};display:flex;flex-direction:column;gap:.55rem;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;">
         <div style="min-width:0;">
             <p style="margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;">{{ $site->site_code }}</p>

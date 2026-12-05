@@ -119,7 +119,7 @@
         @endphp
 
         @foreach ($tiles as $tile)
-            <div style="border:1px solid rgba(128,128,128,.25);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.9rem 1rem;background:{{ $tile['fill'] }};">
+            <div style="border:1px solid rgba(128,128,128,.25);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.9rem 1rem;color:#1e293b;background:{{ $tile['fill'] }};">
                 <div style="font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7;">{{ $tile['label'] }}</div>
                 <div style="font-size:2rem;font-weight:700;line-height:1.1;color:{{ $tile['colour'] }};letter-spacing:-.02em;">{{ $tile['value'] ?? '—' }}</div>
                 <div style="font-size:.75rem;opacity:.7;margin-top:.3rem;">{{ $tile['note'] }}</div>

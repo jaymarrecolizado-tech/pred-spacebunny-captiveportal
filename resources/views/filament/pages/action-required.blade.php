@@ -31,7 +31,7 @@
             ['label' => 'Needs attention', 'value' => $warningCount, 'colour' => '#b45309', 'fill' => '#fffbeb'],
             ['label' => 'No measurement', 'value' => $noDataCount, 'colour' => '#64748b', 'fill' => '#f8fafc'],
         ] as $tile)
-            <div style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.85rem 1rem;background:{{ $tile['fill'] }};">
+            <div style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.85rem 1rem;color:#1e293b;background:{{ $tile['fill'] }};">
                 <div style="font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7;">{{ $tile['label'] }}</div>
                 <div style="font-size:1.45rem;font-weight:700;color:{{ $tile['colour'] }};letter-spacing:-.02em;">{{ $tile['value'] }}</div>
                 <div style="font-size:.72rem;opacity:.7;margin-top:.25rem;">Locations in this queue</div>

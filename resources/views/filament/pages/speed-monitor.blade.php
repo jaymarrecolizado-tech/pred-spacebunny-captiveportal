@@ -19,7 +19,7 @@
             ['label' => 'Peak AP → Device', 'value' => number_format($peakApToClientMbps, 1).' Mbps', 'note' => 'Best negotiated wireless link rate', 'colour' => '#15803d', 'fill' => '#f0fdf4'],
             ['label' => 'Basic/low-rate devices', 'value' => $lowRateDevices, 'note' => 'Wireless clients at 12 Mbps or below', 'colour' => '#b45309', 'fill' => '#fffbeb'],
         ] as $tile)
-            <div style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.85rem 1rem;background:{{ $tile['fill'] }};">
+            <div style="border:1px solid rgba(128,128,128,.22);border-left:4px solid {{ $tile['colour'] }};border-radius:.6rem;padding:.85rem 1rem;color:#1e293b;background:{{ $tile['fill'] }};">
                 <div style="font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7;">{{ $tile['label'] }}</div>
                 <div style="font-size:1.45rem;font-weight:700;line-height:1.15;color:{{ $tile['colour'] }};letter-spacing:-.02em;font-variant-numeric:tabular-nums;">{{ $tile['value'] }}</div>
                 <div style="font-size:.72rem;opacity:.7;margin-top:.25rem;">{{ $tile['note'] }}</div>
@@ -54,7 +54,7 @@
             ] as $tile)
                 <div style="border:1px solid rgba(128,128,128,.22);border-radius:.6rem;padding:.85rem 1rem;">
                     <div style="font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.7;">{{ $tile['label'] }}</div>
-                    <div style="font-size:1.2rem;font-weight:700;line-height:1.2;color:#144666;font-variant-numeric:tabular-nums;">{{ $tile['value'] }}</div>
+                    <div style="font-size:1.2rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;">{{ $tile['value'] }}</div>
                 </div>
             @endforeach
         </div>
