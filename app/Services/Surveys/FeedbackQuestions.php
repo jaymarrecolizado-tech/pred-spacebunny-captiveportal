@@ -30,6 +30,9 @@ final class FeedbackQuestions
                 'label' => 'Overall, how was your experience?',
                 'help' => 'One tap is enough. You can also add a short comment below.',
                 'required' => false,
+                // Preselected, so a person who is happy about it can simply
+                // move on; anyone else changes it.
+                'default' => 'satisfied',
                 // Copied into a column of its own, so the report can chart the
                 // answers without reading the answers blob.
                 'reports_as' => 'feedback',

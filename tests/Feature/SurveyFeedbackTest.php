@@ -30,6 +30,7 @@ class SurveyFeedbackTest extends TestCase
         $html = (string) $this->get(route('site.survey', ['siteCode' => $site->site_code]))->getContent();
 
         $this->assertStringContainsString('<select id="feedback"', $html);
+        $this->assertStringContainsString('<option value="satisfied" selected', $html);
         $this->assertStringContainsString('Something else', $html);
         $this->assertStringContainsString('Add a short comment (optional)', $html);
         $this->assertStringNotContainsString('data-follows="feedback"', $html);

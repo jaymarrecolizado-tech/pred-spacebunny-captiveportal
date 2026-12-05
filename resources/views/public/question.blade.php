@@ -123,7 +123,7 @@
                     @if ($required) required @endif>
                 <option value="">Choose one…</option>
                 @foreach ($question['options'] ?? [] as $option)
-                    <option value="{{ $option['value'] }}" @selected((string) $old === (string) $option['value'])>{{ $option['label'] }}</option>
+                    <option value="{{ $option['value'] }}" @selected(((string) $old === (string) $option['value']) || (($old === null || $old === '') && (string) ($question['default'] ?? '') === (string) $option['value']))>{{ $option['label'] }}</option>
                 @endforeach
             </select>
         </div>
