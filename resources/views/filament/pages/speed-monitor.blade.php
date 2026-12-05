@@ -89,7 +89,8 @@
         @endforelse
 
         <p class="fi-section-header-description" style="margin-top:.5rem;">
-            The oldest samples are pruned after 30 days to keep the database manageable. Daily totals are
+            Completed days come from the daily summaries, which are kept after the raw samples are pruned
+            after 30 days. Today’s bar is aggregated live from this morning’s samples. Daily totals are
             the bytes transferred across all sites; the average is per sampled site at that moment.
         </p>
     </x-filament::section>

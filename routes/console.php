@@ -28,3 +28,11 @@ Schedule::command('omada:prune-samples')
     ->dailyAt('03:00')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Daily totals survive the 30-day prune, so the trend keeps its history.
+// Runs before the prune and rebuilds the last three days, healing a missed
+// night while the raw samples are still around.
+Schedule::command('omada:speed-rollup')
+    ->dailyAt('00:10')
+    ->withoutOverlapping()
+    ->onOneServer();

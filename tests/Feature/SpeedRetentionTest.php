@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Filament\Pages\SpeedMonitorPage;
 use App\Models\Site;
 use App\Models\SpeedClientSample;
+use App\Models\SpeedDailySummary;
 use App\Models\SpeedSiteSample;
 use App\Models\User;
 use App\Services\Omada\OmadaSpeedMonitor;
@@ -68,11 +69,45 @@ class SpeedRetentionTest extends TestCase
         $this->siteSample($site, now()->subDays(20), 999);
         $this->siteSample($site, now()->subDay(), 12.5);
 
+        // Completed days are read from the summaries, so build yesterday's.
+        $this->artisan('omada:speed-rollup')->assertSuccessful();
+
         Livewire::test(SpeedMonitorPage::class)
             ->assertOk()
             ->assertSee('Measured traffic — last 14 days')
             ->assertSee('12.5')
             ->assertDontSee('999.0');
+    }
+
+    public function test_a_daily_summary_survives_the_sample_prune(): void
+    {
+        $site = Site::factory()->create(['site_code' => 'OLD-SITE']);
+
+        $old = $this->siteSample($site, now()->subDays(31), 7.5);
+
+        $this->artisan('omada:speed-rollup --backfill')->assertSuccessful();
+
+        $summary = SpeedDailySummary::whereDate('sampled_on', now()->subDays(31)->toDateString())->first();
+
+        $this->assertNotNull($summary);
+        $this->assertEqualsWithDelta(7.5, (float) $summary->avg_down_mbps, 0.001);
+
+        $this->artisan('omada:prune-samples')->assertSuccessful();
+
+        $this->assertNull(SpeedSiteSample::find($old->id));
+        $this->assertNotNull(SpeedDailySummary::find($summary->id));
+    }
+
+    public function test_the_rollup_is_idempotent(): void
+    {
+        $site = Site::factory()->create(['site_code' => 'TWICE-SITE']);
+
+        $this->siteSample($site, now()->subDay(), 10);
+
+        $this->artisan('omada:speed-rollup')->assertSuccessful();
+        $this->artisan('omada:speed-rollup')->assertSuccessful();
+
+        $this->assertSame(1, SpeedDailySummary::whereDate('sampled_on', now()->subDay()->toDateString())->count());
     }
 
     private function siteSample(Site $site, Carbon $at, float $mbps = 10): SpeedSiteSample

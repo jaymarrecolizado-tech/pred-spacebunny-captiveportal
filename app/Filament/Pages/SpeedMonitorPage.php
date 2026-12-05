@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Widgets\ClientThroughputTable;
 use App\Filament\Widgets\SiteThroughputTable;
+use App\Models\SpeedDailySummary;
 use App\Models\SpeedSiteSample;
 use App\Services\Omada\OmadaSpeedMonitor;
 use BackedEnum;
@@ -144,35 +145,53 @@ class SpeedMonitorPage extends Page
     }
 
     /**
-     * Daily totals from the stored counter samples. Cached for five minutes
-     * because the grouping scans a lot of rows and the scheduler only adds one
-     * batch every five minutes.
+     * Daily totals for the chart.
+     *
+     * Completed days come from the daily summaries — 14 rows instead of a
+     * scan of the raw samples, and the history survives the 30-day prune.
+     * Today is aggregated live from the raw samples, because its summary is
+     * only written by the nightly rollup.
      *
      * @return array<int, array<string, mixed>>
      */
     private function trend(): array
     {
         return Cache::remember('speed.trend.14d', 300, function (): array {
-            $rows = SpeedSiteSample::query()
-                ->join('sites', 'sites.id', '=', 'speed_site_samples.site_id')
-                ->where('speed_site_samples.captured_at', '>=', now()->subDays(13)->startOfDay())
-                ->whereNotNull('speed_site_samples.down_mbps')
-                ->selectRaw('DATE(speed_site_samples.captured_at) as day,
-                    SUM(speed_site_samples.delta_down_bytes) as down_bytes,
-                    SUM(speed_site_samples.delta_up_bytes) as up_bytes,
-                    AVG(speed_site_samples.down_mbps) as avg_down,
-                    AVG(speed_site_samples.up_mbps) as avg_up')
-                ->groupByRaw('DATE(speed_site_samples.captured_at)')
-                ->orderByRaw('DATE(speed_site_samples.captured_at)')
-                ->get();
+            $today = now()->startOfDay();
+            $from = $today->copy()->subDays(13)->toDateString();
 
-            return $rows->map(fn ($row): array => [
-                'day' => (string) $row->day,
-                'down_mb' => (int) ($row->down_bytes ?? 0) / 1048576,
-                'up_mb' => (int) ($row->up_bytes ?? 0) / 1048576,
-                'avg_down' => (float) ($row->avg_down ?? 0),
-                'avg_up' => (float) ($row->avg_up ?? 0),
-            ])->all();
+            $rows = SpeedDailySummary::query()
+                ->where('sampled_on', '>=', $from)
+                ->where('sampled_on', '<', $today->toDateString())
+                ->orderBy('sampled_on')
+                ->get()
+                ->map(fn (SpeedDailySummary $summary): array => [
+                    'day' => $summary->sampled_on->toDateString(),
+                    'down_mb' => $summary->down_bytes / 1048576,
+                    'up_mb' => $summary->up_bytes / 1048576,
+                    'avg_down' => (float) ($summary->avg_down_mbps ?? 0),
+                    'avg_up' => (float) ($summary->avg_up_mbps ?? 0),
+                ])
+                ->all();
+
+            $todayRow = SpeedSiteSample::query()
+                ->whereBetween('captured_at', [$today, $today->copy()->endOfDay()])
+                ->whereNotNull('down_mbps')
+                ->selectRaw('SUM(delta_down_bytes) as down_bytes, SUM(delta_up_bytes) as up_bytes,
+                    AVG(down_mbps) as avg_down, AVG(up_mbps) as avg_up, COUNT(*) as samples_count')
+                ->first();
+
+            if ($todayRow !== null && (int) $todayRow->samples_count > 0) {
+                $rows[] = [
+                    'day' => $today->toDateString(),
+                    'down_mb' => (int) ($todayRow->down_bytes ?? 0) / 1048576,
+                    'up_mb' => (int) ($todayRow->up_bytes ?? 0) / 1048576,
+                    'avg_down' => (float) ($todayRow->avg_down ?? 0),
+                    'avg_up' => (float) ($todayRow->avg_up ?? 0),
+                ];
+            }
+
+            return $rows;
         });
     }
 }
