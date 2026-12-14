@@ -153,6 +153,26 @@ class OmadaAdapterTest extends TestCase
             ->assertRedirect(route('portal.omada.thanks', ['siteCode' => $site->site_code]));
     }
 
+    public function test_a_skipped_returning_device_is_not_told_feedback_was_recorded(): void
+    {
+        [$site] = $this->activeSiteWithSurvey();
+        $site->forceFill(['survey_trigger_mode' => 'interval', 'survey_trigger_days' => 7])->save();
+
+        SurveyResponse::factory()->create([
+            'site_id' => $site->id,
+            'supplier_id' => $site->supplier_id,
+            'session_reference_hash' => hash('sha256', 'AA-BB-CC-DD-EE-FF'),
+            'submitted_at' => now()->subDay(),
+        ]);
+
+        // No operator configured in testing, so authorization fails and the
+        // unauthorized branch renders: it must say the survey was skipped,
+        // not claim feedback that was never given this time.
+        $this->followRedirects($this->get(route('portal.omada', ['siteCode' => $site->site_code]).'?'.http_build_query($this->handoff())))
+            ->assertSee("didn't ask you again", escape: false)
+            ->assertDontSee('was recorded');
+    }
+
     public function test_a_first_timer_is_still_asked_even_on_an_interval_site(): void
     {
         [$site] = $this->activeSiteWithSurvey();

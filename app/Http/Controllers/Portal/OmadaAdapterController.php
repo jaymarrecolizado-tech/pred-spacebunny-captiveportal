@@ -83,7 +83,8 @@ class OmadaAdapterController extends Controller
             $authorized = $this->hotspot->authorize($this->client($handoff));
 
             return redirect()->route('portal.omada.thanks', ['siteCode' => $site->site_code])
-                ->with('authorized', $authorized);
+                ->with('authorized', $authorized)
+                ->with('skipped', true);
         }
 
         // Same view as the public survey, but posting back here so the
@@ -141,6 +142,9 @@ class OmadaAdapterController extends Controller
         return view('portal.omada-thanks', [
             'site' => $site,
             'authorized' => session('authorized', false),
+            // True when the survey was skipped (recent answer / switched off):
+            // no feedback was recorded this time, and the page must not say so.
+            'skipped' => (bool) session('skipped', false),
             'reference' => session('reference'),
             'successUrl' => config('portal.success_url'),
         ]);

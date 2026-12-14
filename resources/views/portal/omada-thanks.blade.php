@@ -95,10 +95,17 @@
                 </svg>
             </span>
 
-            <h1 class="mt-4 text-xl font-semibold tracking-tight">Thank you</h1>
-            <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Your feedback for <strong class="font-semibold text-slate-800">{{ $site->name }}</strong> was recorded.
-            </p>
+            @if ($skipped)
+                <h1 class="mt-4 text-xl font-semibold tracking-tight">Welcome back</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    We didn't ask you again at <strong class="font-semibold text-slate-800">{{ $site->name }}</strong> this time.
+                </p>
+            @else
+                <h1 class="mt-4 text-xl font-semibold tracking-tight">Thank you</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    Your feedback for <strong class="font-semibold text-slate-800">{{ $site->name }}</strong> was recorded.
+                </p>
+            @endif
             <p class="mt-3 text-sm leading-relaxed text-slate-600">
                 We couldn't connect you automatically this time &mdash; please disconnect and
                 reconnect to the Wi-Fi, or ask staff for help.
